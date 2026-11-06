@@ -138,6 +138,65 @@ def evaluate(data, rubric, kind='mock-evidence', judge=None, seed=17, draws=500)
     return report
 
 
+def validate_transfer_declaration(declaration):
+    """Require an explicit, reviewable claim that two tasks measure the same quality."""
+    required = {'schema_version', 'in_domain_task', 'transfer_task',
+                'quality_definition', 'labeling_procedure', 'compatible', 'rationale'}
+    if not isinstance(declaration, dict) or set(declaration) != required:
+        raise ValueError('transfer declaration has unsupported or missing fields')
+    if declaration['schema_version'] != 1:
+        raise ValueError('transfer declaration schema_version must be 1')
+    for key in required - {'schema_version', 'compatible'}:
+        if not isinstance(declaration[key], str) or not declaration[key].strip():
+            raise ValueError(f'transfer declaration {key} must be nonempty text')
+    if declaration['in_domain_task'] == declaration['transfer_task']:
+        raise ValueError('transfer task must be distinct from the in-domain task')
+    if declaration['compatible'] is not True:
+        raise ValueError('tasks must be explicitly declared compatible before comparison')
+    return declaration
+
+
+def transfer_challenge(in_domain, transfer, rubric, declaration, kind='mock-evidence',
+                       judge=None, seed=17, draws=500):
+    """Evaluate one frozen rubric on separate tasks without pooling away transfer loss."""
+    validate_transfer_declaration(declaration)
+    validate_rubric(rubric)
+    in_report = evaluate(in_domain, rubric, kind, judge, seed, draws)
+    transfer_report = evaluate(transfer, rubric, kind, judge, seed, draws)
+    if in_report['rubric_sha256'] != transfer_report['rubric_sha256']:
+        raise ValueError('rubric changed between in-domain and transfer evaluation')
+    in_agreement = in_report['summary']['agreement']
+    transfer_agreement = transfer_report['summary']['agreement']
+    in_kappa = in_report['summary']['kappa']
+    transfer_kappa = transfer_report['summary']['kappa']
+    result = {
+        'schema_version': 1,
+        'rubric_sha256': in_report['rubric_sha256'],
+        'rubric_id': rubric['id'],
+        'declaration': declaration,
+        'in_domain': {
+            'dataset_sha256': in_report['dataset_sha256'],
+            'run_id': in_report['run_id'],
+            'summary': in_report['summary'],
+        },
+        'transfer': {
+            'dataset_sha256': transfer_report['dataset_sha256'],
+            'run_id': transfer_report['run_id'],
+            'summary': transfer_report['summary'],
+        },
+        'agreement_loss': in_agreement - transfer_agreement,
+        'kappa_loss': None if in_kappa is None or transfer_kappa is None else in_kappa - transfer_kappa,
+        'interpretation': 'Positive loss means worse performance on the separately labeled transfer task.',
+        'limitations': [
+            'Compatibility is a documented human assertion, not a statistical result.',
+            'Separate task estimates are reported; pooling can conceal transfer failure.',
+            'Synthetic labels and repeated templates do not establish external validity.',
+        ],
+    }
+    result['challenge_id'] = digest(result)
+    return result
+
+
 def validate_imported_report(data, report):
     """Validate a persisted evaluation before it can enter blinded review."""
     validate_dataset(data)

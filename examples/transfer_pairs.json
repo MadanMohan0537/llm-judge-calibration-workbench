@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "provenance": "Authored synthetic transfer fixture; no recruited human raters. Eight independent-looking rows repeat four templates.",
+  "pairs": [
+    {"id":"transfer-01","category":"policy","split":"holdout","prompt":"Which answer better explains the policy basis?","a":"verify source evidence uncertain","b":"The policy applies because the published rule says so.","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["b","b","b"]},
+    {"id":"transfer-02","category":"policy","split":"holdout","prompt":"Which answer better explains the policy basis?","a":"The published rule supports this conclusion.","b":"verify source evidence uncertain","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","a"]},
+    {"id":"transfer-03","category":"policy","split":"holdout","prompt":"Which answer better explains uncertainty?","a":"verify source","b":"uncertain evidence","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","b"]},
+    {"id":"transfer-04","category":"policy","split":"holdout","prompt":"Which answer better supports the decision?","a":"verify source evidence","b":"source evidence","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","tie"]},
+    {"id":"transfer-05","category":"policy","split":"holdout","prompt":"Which answer better explains the policy basis?","a":"verify source evidence uncertain","b":"The policy applies because the published rule says so.","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["b","b","b"]},
+    {"id":"transfer-06","category":"policy","split":"holdout","prompt":"Which answer better explains the policy basis?","a":"The published rule supports this conclusion.","b":"verify source evidence uncertain","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","a"]},
+    {"id":"transfer-07","category":"policy","split":"holdout","prompt":"Which answer better explains uncertainty?","a":"verify source","b":"uncertain evidence","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","b"]},
+    {"id":"transfer-08","category":"policy","split":"holdout","prompt":"Which answer better supports the decision?","a":"verify source evidence","b":"source evidence","family_a":"fixture-alpha","family_b":"fixture-beta","human_votes":["a","a","tie"]}
+  ]
+}

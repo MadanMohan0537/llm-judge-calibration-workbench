@@ -1,5 +1,15 @@
 # Existing-project improvement record
 
+## 2026-11-06 — VerdictLens
+
+- Reinspected source, 34 tests, CI, README, methods, backlog and Project Lab extensions.
+- Shipped the frozen-rubric transfer challenge with an explicit compatibility declaration.
+- Kept in-domain and transfer estimates separate; the synthetic fixture exposes a 75% to 25% agreement drop instead of pooling it away.
+- Added five regression tests and a CI transfer command; 39 tests pass locally.
+- Corrected the README clone URL to the existing public repository; no repository was created or renamed.
+- Next project in the rotation: ShadowGauge (#3).
+- Next VerdictLens priority: measure prioritized adjudication against a seeded-random queue at equal reviewer budget.
+
 ## 2026-10-21 — VerdictLens
 
 - Inspected current source, 28 tests, CI, README, methods, backlog and project notes.

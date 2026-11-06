@@ -16,5 +16,13 @@ deterministic run identity must reconcile. Row ordering is intentionally normali
 This is an integrity check within a self-contained artifact, not a signature,
 attestation or proof that a model or human reviewer produced the values.
 
-Before a real study: choose a permitted public or freshly authored dataset; document rater identity/procedure separately from public exports; freeze rubric and split; blind reviewers; predeclare sample size and decision thresholds; compare with a random review control; report per-category denominators and uncertainty. Do not interpret the synthetic 0.6364 kappa as validation for a real deployment.
+The rubric-transfer challenge evaluates both datasets with one validated rubric object and
+records its hash once. A required compatibility declaration names distinct tasks, one
+shared quality definition, the labeling procedure and a rationale. The tool refuses an
+explicitly incompatible comparison and never produces a pooled headline metric. The
+committed transfer fixture intentionally yields 25% agreement versus 75% in-domain, but
+its eight rows repeat four authored patterns. This verifies loss accounting and refusal
+behavior, not construct compatibility, statistical power or external transfer quality.
+
+Before a real study: choose a permitted public or freshly authored dataset; document rater identity/procedure separately from public exports; freeze rubric and split; blind reviewers; predeclare sample size and decision thresholds; compare with a random review control; report per-category denominators and uncertainty. For transfer, have subject-matter reviewers approve construct compatibility before labels are inspected and keep task estimates separate. Do not interpret the synthetic 0.6364 kappa or 50-point transfer loss as validation for a real deployment.
 

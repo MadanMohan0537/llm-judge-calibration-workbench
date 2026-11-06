@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "in_domain_task": "support-evidence-choice",
+  "transfer_task": "policy-evidence-choice",
+  "quality_definition": "Prefer the answer that is correct, relevant, and explicit about supporting evidence and uncertainty.",
+  "labeling_procedure": "Authored synthetic majority labels using the same a/b/tie options and quality definition; no recruited raters.",
+  "compatible": true,
+  "rationale": "Both fixtures ask which answer better communicates evidence quality; only scenario wording and vocabulary differ."
+}

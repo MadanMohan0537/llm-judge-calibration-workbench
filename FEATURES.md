@@ -20,17 +20,17 @@ Pairwise reference loader, two deterministic judges, optional local Ollama calls
 
 **Risk/tradeoff:** selective adjudication biases the reviewed pool; separate it from the benchmark. Pseudonyms do not ensure independent people, and a local operator can reveal hidden labels.
 
-## P2 — Rubric transfer challenge: planned from the original extensions
+## P2 — Rubric transfer challenge: implemented November 6, 2026
 
 **Problem:** a rubric optimized for support answers may fail on research answers.
 
-**Behavior:** freeze the rubric hash, evaluate a separately labeled task and show in-domain versus transfer agreement loss.
+**Behavior:** freeze the rubric hash, evaluate a separately labeled task and show in-domain versus transfer agreement and kappa loss. Require an explicit compatibility declaration and retain separate dataset hashes, run identities, denominators and intervals. No pooled headline metric is produced.
 
-**Dependencies:** compatible quality definitions, an unseen task, independently acquired labels and sufficient sample size.
+**Dependencies:** compatible quality definitions, an unseen task, separately acquired labels and sufficient sample size. The committed fixture is synthetic and demonstrates behavior only; it does not satisfy an independent-labeling study.
 
-**Success test:** refuse comparison when rubric hashes differ or tasks use incompatible label definitions; seeded transfer failure must remain visible even if pooled kappa improves.
+**Success test:** incompatible or same-task declarations are refused; the rubric hash is frozen; the seeded fixture's 75% to 25% agreement loss remains explicit and unpooled. Five focused tests and the CI command cover the workflow.
 
-**Risk/tradeoff:** task differences can make the metric misleading. Prefer an explicit compatibility review over automatic cross-domain rankings. Relative effort: medium.
+**Risk/tradeoff:** task differences can make the metric misleading, and `compatible: true` is only a documented assertion. Prefer an expert compatibility review over automatic cross-domain rankings. A real study still needs independently acquired labels and a predeclared sample size.
 
 ## New P1 — Immutable real-run import: implemented October 21, 2026
 
@@ -56,7 +56,6 @@ cannot authenticate runtime claims.
 
 | Priority | Problem and behavior | Dependencies | Success test | Risks/tradeoffs |
 | --- | --- | --- | --- | --- |
-| P0 | Rubric transfer can fail unseen tasks; freeze a rubric and compare compatible domains separately. | Independently labeled transfer fixture and compatibility declaration | Seeded transfer loss remains visible even if pooled kappa rises. | Domain quality definitions may be incomparable. |
 | P1 | Adjudication efficiency is asserted but unmeasured; compare prioritized and seeded-random queues at equal budgets. | Fresh pool and review-time capture | Predeclared ambiguity-resolution gain without holdout loss. | Selective review can bias conclusions. |
 | P1 | Imported execution is self-asserted; add a local artifact manifest with model/configuration digests. | Adapter metadata contract | Changed model/config artifact invalidates provenance. | Digests do not prove execution. |
 | P2 | Reviewer counts can conceal sparse or divergent raters; show overlap-aware reliability. | Sufficient shared assignments | Contradictory rater visible; sparse overlap suppressed. | Disagreement may reflect expertise. |

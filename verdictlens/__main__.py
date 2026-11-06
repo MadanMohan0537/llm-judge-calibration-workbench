@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 import time
-from .core import DEFAULT_RUBRIC, evaluate, validate_rubric
+from .core import DEFAULT_RUBRIC, evaluate, transfer_challenge, validate_rubric
 from .judges import ollama_judge
 from .web import make_server
 from .review import ReviewStore
@@ -28,8 +28,28 @@ def main(argv=None):
     imported.add_argument('--data', required=True)
     imported.add_argument('--report', required=True)
     imported.add_argument('--database', default='verdictlens.sqlite')
+    transfer = sub.add_parser('transfer-challenge')
+    transfer.add_argument('--in-domain', required=True)
+    transfer.add_argument('--transfer', required=True)
+    transfer.add_argument('--declaration', required=True)
+    transfer.add_argument('--rubric', required=True)
+    transfer.add_argument('--judge', choices=('mock-evidence', 'mock-length'), default='mock-evidence')
+    transfer.add_argument('--out', default='transfer-report.json')
+    transfer.add_argument('--seed', type=int, default=17)
+    transfer.add_argument('--draws', type=int, default=500)
     args = parser.parse_args(argv)
     try:
+        if args.command == 'transfer-challenge':
+            rubric = validate_rubric(json.loads(Path(args.rubric).read_text()))
+            result = transfer_challenge(
+                json.loads(Path(args.in_domain).read_text()),
+                json.loads(Path(args.transfer).read_text()), rubric,
+                json.loads(Path(args.declaration).read_text()), args.judge,
+                seed=args.seed, draws=args.draws)
+            Path(args.out).write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
+            print(json.dumps({'report': args.out, 'agreement_loss': result['agreement_loss'],
+                              'challenge_id': result['challenge_id']}, indent=2))
+            return 0
         data = json.loads(Path(args.data).read_text())
         if args.command == 'import-report':
             report = json.loads(Path(args.report).read_text())

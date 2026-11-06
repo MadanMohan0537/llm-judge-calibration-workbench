@@ -19,6 +19,7 @@ VerdictLens is a local calibration workbench for pairwise answer judges. It meas
 | Review disagreements | Prioritized development-only queue, blinded order per reviewer, separate independent votes |
 | Preserve evidence | Dataset/rubric hashes, run snapshots in SQLite, JSON reports and vote exports |
 | Import real runs | Reconcile a CLI report against its dataset, then save an immutable review snapshot |
+| Challenge rubric transfer | Freeze one rubric, require an explicit task-compatibility declaration, and report unseen-task loss separately |
 
 The original planning idea is **AI PM Project Lab #2, Judge Calibration Lab**. VerdictLens is the product name. [project.json](project.json) preserves this traceability so the idea is not built twice.
 
@@ -27,8 +28,8 @@ The original planning idea is **AI PM Project Lab #2, Judge Calibration Lab**. V
 Requirements: **Python 3.11+**. The core and workbench use only the Python standard library. No API key, paid service, Node installation or cloud account is needed.
 
 ```bash
-git clone https://github.com/MadanMohan0537/verdictlens.git
-cd verdictlens
+git clone https://github.com/MadanMohan0537/llm-judge-calibration-workbench.git
+cd llm-judge-calibration-workbench
 python -m unittest discover -s tests -v
 python -m verdictlens serve --data examples/synthetic_pairs.json
 ```
@@ -51,6 +52,7 @@ python -m verdictlens evaluate --data examples/synthetic_pairs.json --judge mock
 python -m verdictlens evaluate --data examples/synthetic_pairs.json --judge mock-length --out length-report.json
 python -m verdictlens evaluate --data examples/synthetic_pairs.json --rubric examples/rubric.json --out revised-report.json
 python -m verdictlens import-report --data examples/synthetic_pairs.json --report report.json --database verdictlens.sqlite
+python -m verdictlens transfer-challenge --in-domain examples/synthetic_pairs.json --transfer examples/transfer_pairs.json --declaration examples/transfer_declaration.json --rubric examples/rubric.json --out transfer-report.json
 ```
 
 Optional arguments: `--seed 17` and `--draws 500` (20–5,000 bootstrap draws). Exit code **0** means analysis completed; **2** means invalid input or execution failure. There is no release pass/block policy.
@@ -79,6 +81,21 @@ The first valid import reports `imported` and the number of queued development p
 Re-importing identical evidence is idempotent. An existing run can never be overwritten
 with different content. Import validation establishes internal consistency, not that an
 upstream model actually ran or that human labels are trustworthy.
+
+### Challenge a frozen rubric on an unseen task
+
+`transfer-challenge` applies the same rubric bytes and judge configuration to two separate,
+labeled datasets. It refuses to run unless the declaration names distinct tasks, documents
+one shared quality definition and labeling procedure, and explicitly marks the comparison
+compatible. The report retains each dataset hash, run ID, sample count, agreement, kappa and
+bootstrap interval, then reports transfer loss. It deliberately has no pooled headline
+metric because pooling can hide an unseen-task failure.
+
+The committed demonstration falls from **75% in-domain agreement to 25% transfer
+agreement**, a 50-point loss. This is a seeded synthetic failure showing that the workflow
+detects a problem; it is not evidence that any real rubric transfers poorly. Compatibility
+is still a human methodological judgment, and eight repeated transfer examples are too
+small for external claims.
 
 ## Bring your own reference pairs
 
@@ -129,7 +146,8 @@ These values are measured on the committed synthetic fixture, not recruited huma
 - The review queue prioritizes baseline/reference disagreement, order flips and split reference votes. It excludes holdout pairs and never replaces reference labels.
 - Blinding is a workflow aid, not a security boundary: the same local operator can inspect source labels or earlier reports. Pseudonyms do not authenticate reviewers or prove independence.
 - The server is bound to `127.0.0.1`, validates Host/Origin, and processes requests sequentially. It has no authentication, TLS, multi-user isolation or production deployment support. Do not expose it publicly through a tunnel.
-- Holdout inspection and repeated rubric tuning can overfit. Freeze the rubric before a final evaluation; a separate unseen transfer task remains planned.
+- Holdout inspection and repeated rubric tuning can overfit. Freeze the rubric before final evaluation; the transfer challenge tests a separate task but does not prevent leakage or repeated inspection.
+- The transfer declaration is not proof that tasks share a valid construct. Review it before comparing results, retain separate denominators, and reject comparisons whose quality definitions differ.
 
 See [METHODS.md](docs/METHODS.md) for the validation design and [FEATURES.md](FEATURES.md) for prioritized additions and their acceptance tests.
 
