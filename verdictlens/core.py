@@ -270,3 +270,98 @@ def review_queue(data, report):
     lookup = {p['id']: p for p in data['pairs']}
     return [lookup[r['id']] for r in sorted(report['rows'], key=lambda r: (-r['review_priority'], r['id'])) if r['split'] == 'development' and r['review_priority'] > 0]
 
+
+def adjudication_experiment(data, report, study):
+    """Compare the shipped priority queue with a seeded random queue at equal budget.
+
+    Outcomes are supplied separately from queue signals so the experiment can be run on a
+    frozen, independently adjudicated pool. Holdout rows are deliberately unsupported.
+    """
+    validate_imported_report(data, report)
+    required = {'schema_version', 'budget', 'random_seed', 'acceptance', 'outcomes'}
+    if not isinstance(study, dict) or set(study) != required:
+        raise ValueError('adjudication study has unsupported or missing fields')
+    if study['schema_version'] != 1:
+        raise ValueError('adjudication study schema_version must be 1')
+    budget, random_seed = study['budget'], study['random_seed']
+    if (isinstance(budget, bool) or not isinstance(budget, int) or budget < 1
+            or isinstance(random_seed, bool) or not isinstance(random_seed, int)):
+        raise ValueError('budget must be positive and random_seed must be an integer')
+    acceptance = study['acceptance']
+    acceptance_keys = {'minimum_resolution_rate_gain', 'maximum_priority_false_positive_rate'}
+    if not isinstance(acceptance, dict) or set(acceptance) != acceptance_keys:
+        raise ValueError('acceptance requires resolution gain and false-positive limits')
+    for key, value in acceptance.items():
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or not 0 <= value <= 1):
+            raise ValueError(f'{key} must be a finite rate from 0 to 1')
+    outcomes = study['outcomes']
+    if not isinstance(outcomes, list):
+        raise ValueError('outcomes must be a list')
+    development_ids = {p['id'] for p in data['pairs'] if p['split'] == 'development'}
+    outcome_by_id = {}
+    for outcome in outcomes:
+        if not isinstance(outcome, dict) or set(outcome) != {'pair_id', 'ambiguity_resolved', 'review_minutes'}:
+            raise ValueError('each outcome requires pair_id, ambiguity_resolved and review_minutes')
+        pair_id, resolved, minutes = (outcome['pair_id'], outcome['ambiguity_resolved'],
+                                      outcome['review_minutes'])
+        if pair_id in outcome_by_id:
+            raise ValueError('duplicate adjudication outcome')
+        if not isinstance(resolved, bool):
+            raise ValueError('ambiguity_resolved must be boolean')
+        if (isinstance(minutes, bool) or not isinstance(minutes, (int, float))
+                or not math.isfinite(minutes) or minutes <= 0):
+            raise ValueError('review_minutes must be a positive finite number')
+        outcome_by_id[pair_id] = outcome
+    if set(outcome_by_id) != development_ids:
+        raise ValueError('outcomes must cover every development pair and no holdout pairs')
+    priority_ids = [p['id'] for p in review_queue(data, report)]
+    if budget > len(priority_ids) or budget > len(development_ids):
+        raise ValueError('budget exceeds an available strategy queue')
+    random_ids = sorted(development_ids)
+    random.Random(random_seed).shuffle(random_ids)
+
+    def score(strategy, selected):
+        rows = [outcome_by_id[pair_id] for pair_id in selected]
+        resolved = sum(row['ambiguity_resolved'] for row in rows)
+        minutes = sum(row['review_minutes'] for row in rows)
+        false_positives = len(rows) - resolved
+        return {
+            'strategy': strategy,
+            'selected_pair_ids': selected,
+            'reviewed': len(rows),
+            'resolved_ambiguities': resolved,
+            'resolution_rate': resolved / len(rows),
+            'false_positives': false_positives,
+            'false_positive_rate': false_positives / len(rows),
+            'review_minutes': minutes,
+            'resolved_per_hour': resolved / minutes * 60,
+        }
+
+    priority = score('disagreement_priority', priority_ids[:budget])
+    random_result = score('seeded_random', random_ids[:budget])
+    gain = priority['resolution_rate'] - random_result['resolution_rate']
+    accepted = (gain >= acceptance['minimum_resolution_rate_gain']
+                and priority['false_positive_rate'] <= acceptance['maximum_priority_false_positive_rate'])
+    result = {
+        'schema_version': 1,
+        'dataset_sha256': report['dataset_sha256'],
+        'run_id': report['run_id'],
+        'study_sha256': digest(study),
+        'budget': budget,
+        'random_seed': random_seed,
+        'acceptance': acceptance,
+        'priority': priority,
+        'random': random_result,
+        'resolution_rate_gain': gain,
+        'accepted': accepted,
+        'holdout_reviewed': 0,
+        'limitations': [
+            'Outcome labels must be frozen independently of queue construction.',
+            'One seeded random draw is descriptive and does not establish general utility.',
+            'The experiment measures review yield, not downstream benchmark improvement.',
+        ],
+    }
+    result['experiment_id'] = digest(result)
+    return result
+

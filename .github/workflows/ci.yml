@@ -18,4 +18,5 @@ jobs:
       - run: python -m verdictlens import-report --data examples/synthetic_pairs.json --report report.json --database review.sqlite
       - run: python -m verdictlens evaluate --data examples/synthetic_pairs.json --judge mock-length --out length-report.json
       - run: python -m verdictlens transfer-challenge --in-domain examples/synthetic_pairs.json --transfer examples/transfer_pairs.json --declaration examples/transfer_declaration.json --rubric examples/rubric.json --out transfer-report.json
+      - run: python -m verdictlens adjudication-experiment --data examples/synthetic_pairs.json --report report.json --study examples/adjudication_study.json --out adjudication-experiment.json
 

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "budget": 4,
+  "random_seed": 17,
+  "acceptance": {
+    "minimum_resolution_rate_gain": 0.25,
+    "maximum_priority_false_positive_rate": 0.25
+  },
+  "outcomes": [
+    {"pair_id": "pair-01", "ambiguity_resolved": false, "review_minutes": 3.0},
+    {"pair_id": "pair-02", "ambiguity_resolved": false, "review_minutes": 4.0},
+    {"pair_id": "pair-03", "ambiguity_resolved": false, "review_minutes": 4.5},
+    {"pair_id": "pair-04", "ambiguity_resolved": true, "review_minutes": 6.0},
+    {"pair_id": "pair-05", "ambiguity_resolved": false, "review_minutes": 3.0},
+    {"pair_id": "pair-06", "ambiguity_resolved": false, "review_minutes": 4.0},
+    {"pair_id": "pair-07", "ambiguity_resolved": false, "review_minutes": 4.5},
+    {"pair_id": "pair-08", "ambiguity_resolved": true, "review_minutes": 6.5},
+    {"pair_id": "pair-09", "ambiguity_resolved": false, "review_minutes": 3.0},
+    {"pair_id": "pair-10", "ambiguity_resolved": false, "review_minutes": 4.0},
+    {"pair_id": "pair-11", "ambiguity_resolved": false, "review_minutes": 4.5},
+    {"pair_id": "pair-12", "ambiguity_resolved": true, "review_minutes": 6.0},
+    {"pair_id": "pair-13", "ambiguity_resolved": false, "review_minutes": 3.0},
+    {"pair_id": "pair-14", "ambiguity_resolved": false, "review_minutes": 4.0},
+    {"pair_id": "pair-15", "ambiguity_resolved": false, "review_minutes": 4.5},
+    {"pair_id": "pair-16", "ambiguity_resolved": true, "review_minutes": 6.5}
+  ]
+}

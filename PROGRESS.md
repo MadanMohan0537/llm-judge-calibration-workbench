@@ -1,5 +1,15 @@
 # Existing-project improvement record
 
+## 2026-11-22 — VerdictLens
+
+- Reinspected source, 39 tests, CI, README, methods, backlog and Project Lab #2 extensions.
+- Shipped an equal-budget adjudication-efficiency experiment comparing the existing priority queue with a seeded-random development queue.
+- Added complete development-only outcome validation, holdout leakage refusal, predeclared thresholds, review-time and false-positive accounting, stable hashes and experiment identity.
+- Added a clearly labeled synthetic study, five regression/CLI tests and a CI experiment command; 44 tests pass locally.
+- No repository was created or renamed.
+- Next project in the rotation: ShadowGauge (#3).
+- Next VerdictLens priority: model/config artifact manifests, followed by a genuinely blinded fresh-pool queue study.
+
 ## 2026-11-06 — VerdictLens
 
 - Reinspected source, 34 tests, CI, README, methods, backlog and Project Lab extensions.

@@ -24,5 +24,15 @@ committed transfer fixture intentionally yields 25% agreement versus 75% in-doma
 its eight rows repeat four authored patterns. This verifies loss accounting and refusal
 behavior, not construct compatibility, statistical power or external transfer quality.
 
+The adjudication experiment validates the source report first, then requires one frozen
+outcome for every development pair and rejects holdout IDs. It selects the highest-ranked
+eligible pairs and a seeded shuffle of the full development pool at the same budget. Each
+arm reports selected IDs, resolved ambiguities, false positives, minutes and resolved cases
+per hour. Acceptance uses thresholds stored in the study before scoring. The committed
+outcomes deliberately match four repeated disagreement patterns, so the 4/4 versus 0/4
+result verifies accounting and leakage controls only. It is neither independent annotation
+nor an estimate of real-world effect size; one random seed is especially unstable.
+
 Before a real study: choose a permitted public or freshly authored dataset; document rater identity/procedure separately from public exports; freeze rubric and split; blind reviewers; predeclare sample size and decision thresholds; compare with a random review control; report per-category denominators and uncertainty. For transfer, have subject-matter reviewers approve construct compatibility before labels are inspected and keep task estimates separate. Do not interpret the synthetic 0.6364 kappa or 50-point transfer loss as validation for a real deployment.
+For queue utility, collect outcomes without revealing rank, retain time capture, run enough random allocations to quantify selection variance, and test any post-adjudication improvement only on untouched holdout data.
 

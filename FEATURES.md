@@ -6,7 +6,7 @@ Base traceability: AI PM Project Lab #2, Judge Calibration Lab. Priorities are d
 
 Pairwise reference loader, two deterministic judges, optional local Ollama calls, categorical agreement/kappa, category and split breakdowns, bootstrap intervals, order/length probes, rubric reruns and JSON reports. Synthetic provenance is explicit. Public dataset adapters, live-model benchmarks, family-bias analysis and deployment are not complete.
 
-## P1 — Blinded adjudication workbench: implemented behavior, utility unmeasured
+## P1 — Blinded adjudication workbench and utility harness: implemented November 22, 2026
 
 **Problem/trigger:** evaluator builders spend reviewer time on obvious pairs while disagreements remain unresolved.
 
@@ -14,9 +14,9 @@ Pairwise reference loader, two deterministic judges, optional local Ollama calls
 
 **Dependencies:** validated pairs, immutable run snapshots, HMAC blinding secret, SQLite and independently participating reviewers. No hosted service.
 
-**Success tests:** labels/metadata absent from assignments; canonical mapping restores the chosen original answer; independent votes persist; duplicate votes preserve the original; holdout and mismatched datasets never enter the queue. These tests pass. A random-sampling utility comparison has **not** been run.
+**Success tests:** labels/metadata absent from assignments; canonical mapping restores the chosen original answer; independent votes persist; duplicate votes preserve the original; holdout and mismatched datasets never enter the queue. The new experiment enforces equal budgets, complete development-only outcomes, seeded reproducibility and predeclared gain/false-positive limits. These tests pass.
 
-**Benefit experiment:** freeze a fresh development pool and compare disagreement-prioritized versus seeded random review at equal reviewer budget. Predeclare ambiguity-resolution rate and review time; report denominators and intervals. Evaluate changes on an untouched random holdout. Reject the feature's efficiency claim if it saves no review time or reduces holdout agreement.
+**Benefit experiment:** the executable harness and synthetic demonstration now exist. The fixture reports 4/4 resolved priority cases versus 0/4 for one random draw, but the outcomes were authored to exercise the method. A fresh blinded reviewer study, repeated random allocations and untouched holdout evaluation remain required before making an efficiency claim.
 
 **Risk/tradeoff:** selective adjudication biases the reviewed pool; separate it from the benchmark. Pseudonyms do not ensure independent people, and a local operator can reveal hidden labels.
 
@@ -56,8 +56,8 @@ cannot authenticate runtime claims.
 
 | Priority | Problem and behavior | Dependencies | Success test | Risks/tradeoffs |
 | --- | --- | --- | --- | --- |
-| P1 | Adjudication efficiency is asserted but unmeasured; compare prioritized and seeded-random queues at equal budgets. | Fresh pool and review-time capture | Predeclared ambiguity-resolution gain without holdout loss. | Selective review can bias conclusions. |
 | P1 | Imported execution is self-asserted; add a local artifact manifest with model/configuration digests. | Adapter metadata contract | Changed model/config artifact invalidates provenance. | Digests do not prove execution. |
+| P1 | Synthetic queue utility is not external evidence; run a blinded fresh-pool study with repeated random allocations. | Independent reviewers and review-time capture | Predeclared gain with uncertainty and no untouched-holdout loss. | Selective review can bias conclusions. |
 | P2 | Reviewer counts can conceal sparse or divergent raters; show overlap-aware reliability. | Sufficient shared assignments | Contradictory rater visible; sparse overlap suppressed. | Disagreement may reflect expertise. |
 | P2 | Single probes confound instability and intervention; add symmetric repeated probes with budgets. | Recorded runtime/model versions | Position bias and stochasticity have distinct seeded signatures. | Triples calls and energy use. |
 

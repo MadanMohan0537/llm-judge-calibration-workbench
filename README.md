@@ -17,6 +17,7 @@ VerdictLens is a local calibration workbench for pairwise answer judges. It meas
 | Probe length preference | Append fixed filler to answer A and report flip rate and A-win-rate change |
 | Edit a rubric | Edit versioned JSON in the workbench; rerun both demo judges and compare with the previous run |
 | Review disagreements | Prioritized development-only queue, blinded order per reviewer, separate independent votes |
+| Test queue utility | Equal-budget priority-vs-seeded-random experiment with frozen outcomes, review time, false positives and predeclared thresholds |
 | Preserve evidence | Dataset/rubric hashes, run snapshots in SQLite, JSON reports and vote exports |
 | Import real runs | Reconcile a CLI report against its dataset, then save an immutable review snapshot |
 | Challenge rubric transfer | Freeze one rubric, require an explicit task-compatibility declaration, and report unseen-task loss separately |
@@ -53,6 +54,7 @@ python -m verdictlens evaluate --data examples/synthetic_pairs.json --judge mock
 python -m verdictlens evaluate --data examples/synthetic_pairs.json --rubric examples/rubric.json --out revised-report.json
 python -m verdictlens import-report --data examples/synthetic_pairs.json --report report.json --database verdictlens.sqlite
 python -m verdictlens transfer-challenge --in-domain examples/synthetic_pairs.json --transfer examples/transfer_pairs.json --declaration examples/transfer_declaration.json --rubric examples/rubric.json --out transfer-report.json
+python -m verdictlens adjudication-experiment --data examples/synthetic_pairs.json --report report.json --study examples/adjudication_study.json --out adjudication-experiment.json
 ```
 
 Optional arguments: `--seed 17` and `--draws 500` (20–5,000 bootstrap draws). Exit code **0** means analysis completed; **2** means invalid input or execution failure. There is no release pass/block policy.
@@ -96,6 +98,22 @@ agreement**, a 50-point loss. This is a seeded synthetic failure showing that th
 detects a problem; it is not evidence that any real rubric transfers poorly. Compatibility
 is still a human methodological judgment, and eight repeated transfer examples are too
 small for external claims.
+
+### Test whether prioritization saves review effort
+
+`adjudication-experiment` compares the existing disagreement-priority queue with a
+seeded-random development queue at the same pair budget. The study file must cover every
+development pair exactly once, cannot contain holdout IDs, and freezes an independently
+assigned `ambiguity_resolved` outcome plus review minutes. The report retains selected IDs,
+denominators, resolution and false-positive rates, resolved cases per hour, thresholds,
+input hashes and an experiment identity.
+
+The committed synthetic study resolves 4/4 prioritized pairs versus 0/4 in one seeded
+random draw and meets its predeclared 25-point gain / 25% false-positive limits. This is a
+deterministic workflow fixture designed around known repeated patterns—not evidence that
+the queue saves real reviewer time. A credible study needs fresh pairs, outcomes assigned
+without seeing queue rank, multiple random seeds or randomization inference, and an
+untouched holdout evaluation.
 
 ## Bring your own reference pairs
 
@@ -144,6 +162,7 @@ These values are measured on the committed synthetic fixture, not recruited huma
 - Order-flip rate measures consistency after identity remapping; it is not a complete estimate of causal position bias. Filler can alter perceived content, not just length.
 - Family metadata is retained for provenance. Same-family/cross-family bias analysis is not implemented or inferred from the mocks.
 - The review queue prioritizes baseline/reference disagreement, order flips and split reference votes. It excludes holdout pairs and never replaces reference labels.
+- The queue experiment accepts declared outcome labels; it cannot prove they were assigned independently. A single random draw is descriptive, and the bundled outcomes are synthetic.
 - Blinding is a workflow aid, not a security boundary: the same local operator can inspect source labels or earlier reports. Pseudonyms do not authenticate reviewers or prove independence.
 - The server is bound to `127.0.0.1`, validates Host/Origin, and processes requests sequentially. It has no authentication, TLS, multi-user isolation or production deployment support. Do not expose it publicly through a tunnel.
 - Holdout inspection and repeated rubric tuning can overfit. Freeze the rubric before final evaluation; the transfer challenge tests a separate task but does not prevent leakage or repeated inspection.

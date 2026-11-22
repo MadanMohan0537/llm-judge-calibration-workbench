@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 import sys
 import time
-from .core import DEFAULT_RUBRIC, evaluate, transfer_challenge, validate_rubric
+from .core import (DEFAULT_RUBRIC, adjudication_experiment, evaluate,
+                   transfer_challenge, validate_rubric)
 from .judges import ollama_judge
 from .web import make_server
 from .review import ReviewStore
@@ -37,8 +38,24 @@ def main(argv=None):
     transfer.add_argument('--out', default='transfer-report.json')
     transfer.add_argument('--seed', type=int, default=17)
     transfer.add_argument('--draws', type=int, default=500)
+    experiment = sub.add_parser('adjudication-experiment')
+    experiment.add_argument('--data', required=True)
+    experiment.add_argument('--report', required=True)
+    experiment.add_argument('--study', required=True)
+    experiment.add_argument('--out', default='adjudication-experiment.json')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'adjudication-experiment':
+            result = adjudication_experiment(
+                json.loads(Path(args.data).read_text()),
+                json.loads(Path(args.report).read_text()),
+                json.loads(Path(args.study).read_text()))
+            Path(args.out).write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
+            print(json.dumps({'report': args.out,
+                              'resolution_rate_gain': result['resolution_rate_gain'],
+                              'accepted': result['accepted'],
+                              'experiment_id': result['experiment_id']}, indent=2))
+            return 0
         if args.command == 'transfer-challenge':
             rubric = validate_rubric(json.loads(Path(args.rubric).read_text()))
             result = transfer_challenge(
