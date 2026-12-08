@@ -13,8 +13,12 @@ The optional Ollama adapter is tested using transport mocks for its request and 
 Imported reports are checked against the complete dataset and embedded rubric. Row
 coverage, derived reference fields, review priority, all reported aggregates and the
 deterministic run identity must reconcile. Row ordering is intentionally normalized.
-This is an integrity check within a self-contained artifact, not a signature,
-attestation or proof that a model or human reviewer produced the values.
+The artifact manifest separately hashes normalized judge/model configuration and the local
+adapter source selected by that configuration. Import recomputes both values before storing
+the snapshot. A configuration edit with an old digest, a recomputed manifest for the wrong
+judge or a changed adapter digest is rejected. This is an integrity check within a
+self-contained local artifact, not a signature, remote attestation, model-weight digest or
+proof that a model or human reviewer produced the values.
 
 The rubric-transfer challenge evaluates both datasets with one validated rubric object and
 records its hash once. A required compatibility declaration names distinct tasks, one

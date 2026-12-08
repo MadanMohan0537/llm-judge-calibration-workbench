@@ -14,6 +14,18 @@
     "tie_margin": 0
   },
   "judge": "mock-evidence",
+  "artifact_manifest": {
+    "schema_version": 1,
+    "adapter": "core.py",
+    "adapter_sha256": "094de38c76f17a342a1594019c628171536467d98f94d17007a41b76f0bfc8ab",
+    "configuration": {
+      "kind": "mock-evidence",
+      "model": null,
+      "deterministic": true,
+      "probe_calls_per_pair": 3
+    },
+    "configuration_sha256": "75e0041324410b7b0e03ce90107dab2fb294e9d60462057fb94f5d541eada0d2"
+  },
   "seed": 17,
   "summary": {
     "n": 24,
@@ -448,9 +460,9 @@
     "Holdout is excluded from review queue, but repeated inspection can still overfit it.",
     "Family fields are provenance only; no family-bias inference from synthetic mocks."
   ],
-  "run_id": "a359ceb8a3c51c96cefee08d6578961e5ce2ac439f2968d5d69291ffb7d1ef2a",
+  "run_id": "7232b7e806687c53a8a094e59cf8b0ae9e05f45896b2783ed42c5dbfd2872388",
   "execution": {
-    "elapsed_seconds": 0.027172920999987582,
+    "elapsed_seconds": 0.028450316999993674,
     "judgment_calls": 72,
     "provider_billed_cost": null,
     "note": "Local hardware/energy cost not measured; latency includes analysis."

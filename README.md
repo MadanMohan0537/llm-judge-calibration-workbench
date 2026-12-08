@@ -19,6 +19,7 @@ VerdictLens is a local calibration workbench for pairwise answer judges. It meas
 | Review disagreements | Prioritized development-only queue, blinded order per reviewer, separate independent votes |
 | Test queue utility | Equal-budget priority-vs-seeded-random experiment with frozen outcomes, review time, false positives and predeclared thresholds |
 | Preserve evidence | Dataset/rubric hashes, run snapshots in SQLite, JSON reports and vote exports |
+| Bind execution artifacts | Hash the local adapter source and normalized judge/model configuration into every immutable run |
 | Import real runs | Reconcile a CLI report against its dataset, then save an immutable review snapshot |
 | Challenge rubric transfer | Freeze one rubric, require an explicit task-compatibility declaration, and report unseen-task loss separately |
 
@@ -76,13 +77,21 @@ The CLI includes call counts and wall-clock duration, but does **not** measure e
 `import-report` validates a report before it can enter the blinded review store. It
 requires exact dataset and rubric hashes, complete and unique pair coverage, supported
 labels, dataset-consistent metadata and reference votes, reconciled summary/split/category
-statistics, and a matching immutable run identity. Row order may differ. Execution timing
+statistics, a locally verified adapter/configuration manifest, and a matching immutable run identity. Row order may differ. Execution timing
 metadata is retained but is not part of the deterministic run identity.
 
 The first valid import reports `imported` and the number of queued development pairs.
 Re-importing identical evidence is idempotent. An existing run can never be overwritten
 with different content. Import validation establishes internal consistency, not that an
 upstream model actually ran or that human labels are trustworthy.
+
+Every newly generated report includes `artifact_manifest`. For deterministic mock judges,
+it binds the selected heuristic and `core.py`; for Ollama it binds the exact model tag,
+temperature-zero protocol, response labels and `judges.py`. Import recomputes both the
+configuration and local source digest. A changed model tag, adapter file or configuration
+therefore cannot enter the same review snapshot unnoticed. This is tamper evidence, not
+remote attestation: someone able to change code and regenerate an entire report can create
+a new internally consistent identity, and a model tag does not identify model weights.
 
 ### Challenge a frozen rubric on an unseen task
 
@@ -167,6 +176,7 @@ These values are measured on the committed synthetic fixture, not recruited huma
 - The server is bound to `127.0.0.1`, validates Host/Origin, and processes requests sequentially. It has no authentication, TLS, multi-user isolation or production deployment support. Do not expose it publicly through a tunnel.
 - Holdout inspection and repeated rubric tuning can overfit. Freeze the rubric before final evaluation; the transfer challenge tests a separate task but does not prevent leakage or repeated inspection.
 - The transfer declaration is not proof that tasks share a valid construct. Review it before comparing results, retain separate denominators, and reject comparisons whose quality definitions differ.
+- Artifact manifests bind local source bytes and normalized invocation settings, but do not prove that those bytes executed, authenticate the machine or hash Ollama model weights.
 
 See [METHODS.md](docs/METHODS.md) for the validation design and [FEATURES.md](FEATURES.md) for prioritized additions and their acceptance tests.
 

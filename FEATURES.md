@@ -56,10 +56,21 @@ cannot authenticate runtime claims.
 
 | Priority | Problem and behavior | Dependencies | Success test | Risks/tradeoffs |
 | --- | --- | --- | --- | --- |
-| P1 | Imported execution is self-asserted; add a local artifact manifest with model/configuration digests. | Adapter metadata contract | Changed model/config artifact invalidates provenance. | Digests do not prove execution. |
 | P1 | Synthetic queue utility is not external evidence; run a blinded fresh-pool study with repeated random allocations. | Independent reviewers and review-time capture | Predeclared gain with uncertainty and no untouched-holdout loss. | Selective review can bias conclusions. |
 | P2 | Reviewer counts can conceal sparse or divergent raters; show overlap-aware reliability. | Sufficient shared assignments | Contradictory rater visible; sparse overlap suppressed. | Disagreement may reflect expertise. |
 | P2 | Single probes confound instability and intervention; add symmetric repeated probes with budgets. | Recorded runtime/model versions | Position bias and stochasticity have distinct seeded signatures. | Triples calls and energy use. |
+
+## New P1 — Local artifact manifest: implemented December 8, 2026
+
+**Problem:** a report can name a judge or model while its local adapter and invocation configuration have changed.
+
+**Behavior:** every evaluation embeds a normalized configuration, its SHA-256 digest, the selected adapter filename and a SHA-256 digest of that local source. The immutable run ID covers the manifest. Import recomputes the configuration and installed adapter digest and rejects missing, stale or judge-incompatible manifests.
+
+**Dependencies:** readable local package source and a stable configuration contract. Ollama manifests bind the exact model tag but not downloaded model weights.
+
+**Success test:** unchanged reports import; configuration mutation, adapter-digest mutation, missing manifests and a recomputed manifest for the wrong judge all fail. The Ollama manifest records its exact model tag and adapter. Six focused tests plus the existing evaluate-to-import CI round trip cover the workflow.
+
+**Risk/tradeoff:** source hashing is conservative—any adapter edit invalidates older reports. Digests do not prove execution, authenticate a machine or establish scorer validity. An actor able to modify code and regenerate the whole report can create a new internally consistent identity.
 
 ## New P2 — Reviewer reliability panel: planned
 

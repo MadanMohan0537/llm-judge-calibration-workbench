@@ -3,6 +3,7 @@ from collections import Counter
 import hashlib
 import json
 import math
+from pathlib import Path
 import random
 
 LABELS = ('a', 'b', 'tie')
@@ -11,6 +12,46 @@ DEFAULT_RUBRIC = {'id': 'evidence-v1', 'instructions': 'Prefer correct, relevant
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+def artifact_manifest(kind):
+    """Bind the local judge adapter source and invocation configuration."""
+    if not isinstance(kind, str) or not kind.strip():
+        raise ValueError('judge identity must be nonempty')
+    if kind.startswith('ollama:'):
+        model = kind.split(':', 1)[1]
+        if not model:
+            raise ValueError('Ollama judge identity requires a model tag')
+        source = Path(__file__).with_name('judges.py')
+        config = {'kind': 'ollama', 'model': model, 'temperature': 0,
+                  'response_schema': ['a', 'b', 'tie'], 'probe_calls_per_pair': 3}
+    elif kind in ('mock-evidence', 'mock-length'):
+        source = Path(__file__)
+        config = {'kind': kind, 'model': None, 'deterministic': True,
+                  'probe_calls_per_pair': 3}
+    else:
+        raise ValueError('unsupported judge identity for artifact manifest')
+    return {'schema_version': 1, 'adapter': source.name,
+            'adapter_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+            'configuration': config, 'configuration_sha256': digest(config)}
+
+
+def validate_artifact_manifest(kind, manifest):
+    if not isinstance(manifest, dict) or set(manifest) != {
+            'schema_version', 'adapter', 'adapter_sha256', 'configuration',
+            'configuration_sha256'}:
+        raise ValueError('artifact manifest has unsupported or missing fields')
+    if manifest['schema_version'] != 1:
+        raise ValueError('artifact manifest schema_version must be 1')
+    if manifest['configuration_sha256'] != digest(manifest['configuration']):
+        raise ValueError('artifact manifest configuration digest does not match content')
+    expected = artifact_manifest(kind)
+    if manifest != expected:
+        changed = [key for key in ('adapter', 'adapter_sha256', 'configuration',
+                                   'configuration_sha256')
+                   if manifest.get(key) != expected[key]]
+        raise ValueError('artifact manifest does not match local judge: ' + ', '.join(changed))
+    return manifest
 
 
 def validate_dataset(data):
@@ -133,7 +174,7 @@ def evaluate(data, rubric, kind='mock-evidence', judge=None, seed=17, draws=500)
     categories = {c: summarize([r for r in rows if r['category'] == c], seed, draws) for c in sorted({r['category'] for r in rows})}
     # First two raters only: descriptive agreement, not a universal human ceiling.
     human_kappa = kappa([p['human_votes'][0] for p in data['pairs']], [p['human_votes'][1] for p in data['pairs']])
-    report = {'schema_version': 1, 'dataset_sha256': digest(data), 'rubric_sha256': digest(rubric), 'rubric': rubric, 'judge': kind, 'seed': seed, 'summary': summarize(rows, seed, draws), 'splits': splits, 'categories': categories, 'reference_rater_pair_kappa': human_kappa, 'rows': rows, 'limitations': ['Synthetic labels are fixture annotations, not recruited human judgments.', 'Bootstrap intervals are descriptive; correlated/reused prompts violate independent-pair assumptions.', 'Holdout is excluded from review queue, but repeated inspection can still overfit it.', 'Family fields are provenance only; no family-bias inference from synthetic mocks.']}
+    report = {'schema_version': 1, 'dataset_sha256': digest(data), 'rubric_sha256': digest(rubric), 'rubric': rubric, 'judge': kind, 'artifact_manifest': artifact_manifest(kind), 'seed': seed, 'summary': summarize(rows, seed, draws), 'splits': splits, 'categories': categories, 'reference_rater_pair_kappa': human_kappa, 'rows': rows, 'limitations': ['Synthetic labels are fixture annotations, not recruited human judgments.', 'Bootstrap intervals are descriptive; correlated/reused prompts violate independent-pair assumptions.', 'Holdout is excluded from review queue, but repeated inspection can still overfit it.', 'Family fields are provenance only; no family-bias inference from synthetic mocks.']}
     report['run_id'] = digest(report)
     return report
 
@@ -209,6 +250,7 @@ def validate_imported_report(data, report):
         raise ValueError('report rubric hash does not match embedded rubric')
     if not isinstance(report.get('judge'), str) or not report['judge'].strip():
         raise ValueError('report judge identity must be nonempty')
+    validate_artifact_manifest(report['judge'], report.get('artifact_manifest'))
     if isinstance(report.get('seed'), bool) or not isinstance(report.get('seed'), int):
         raise ValueError('report seed must be an integer')
     rows = report.get('rows')
